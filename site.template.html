@@ -119,6 +119,7 @@ input[type=text],input[type=password]{font:16px "Libre Franklin",sans-serif;min-
       <li><b>Coupon code:</b> MMKWRKPL is on the workplace coupon, so the store can count the orders that come in.</li>
       <li><b>Avoid</b> a place that has a "no soliciting" sign, has closed, or asked you not to come back, so nobody else on the team goes there.</li>
       <li>Hand coupons to a person, not under doors or on cars.</li>
+      <li><b>Organizations list:</b> call before you visit, since most offices are open Monday to Friday. Ask for the person shown, bring the printed menu, and tap <b>Done</b> once you've talked to whoever orders food.</li>
     </ul>
     <p class="note">Businesses come from OpenStreetMap and can be out of date. Directions open in Google Maps in legs of up to 10 stops, starting and ending at 4116 Monterey Rd. Supermarkets, Costco and Target are left out because they sell their own pizza.</p>
   </section>
@@ -226,17 +227,19 @@ function render(){
   $('area').dataset.k=list+area;
   $('area').innerHTML=`<section class="area">
     <h2>${esc(D.title)}</h2>
-    <div class="facts"><div><b>${D.stops.length}</b><span>parking stops</span></div><div><b>${biz.length}</b><span>businesses</span></div>
-      <div><b>${biz.filter(b=>b.pizza).length}</b><span>pizzas to bring</span></div><div><b>${biz.reduce((a,b)=>a+b.coupons,0)}</b><span>coupons, about ${D.miles} mi</span></div></div>
+    <div class="facts"><div><b>${D.stops.length}</b><span>${L().kind==='orgs'?'places':'parking stops'}</span></div><div><b>${biz.length}</b><span>${L().kind==='orgs'?'organizations':'businesses'}</span></div>
+      ${L().kind==='orgs'?`<div><b>${biz.filter(b=>b.phone).length}</b><span>with a phone</span></div><div><b>${biz.filter(b=>/Top 10/.test(b.when)).length}</b><span>in the top 10</span></div>`
+        :`<div><b>${biz.filter(b=>b.pizza).length}</b><span>pizzas to bring</span></div><div><b>${biz.reduce((a,b)=>a+b.coupons,0)}</b><span>coupons, about ${D.miles} mi</span></div>`}</div>
     <div class="assign"><label for="assignIn">Assigned to</label><input type="text" id="assignIn" maxlength="40" placeholder="Nobody yet: type a name" value="${esc(who)}">
       <button type="button" class="small" id="assignMe">Me</button></div>
     <div class="legs">${D.legs.map(l=>`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">Directions: ${esc(l.label)}</a>`).join('')}</div>
     ${D.stops.map(s=>`<article class="stop" data-stop="${s.n}"><div class="num">${s.n}</div><div class="body">
       <div class="addr"><h3>${esc(s.addr)}</h3><a href="${esc(s.map)}" target="_blank" rel="noopener">Map</a></div>
-      <div class="meta">${s.biz.length} ${s.biz.length===1?'business':'businesses'}${s.biz.some(b=>b.pizza)?' · includes a pizza drop':''}</div>
+      <div class="meta">${s.biz.length} ${L().kind==='orgs'?(s.biz.length===1?'organization':'organizations'):(s.biz.length===1?'business':'businesses')}${s.biz.some(b=>b.pizza)?' · includes a pizza drop':''}</div>
       ${s.biz.map(b=>`<div class="biz" data-k="${esc(b.key)}" data-p="${b.pizza?1:0}">
         <div><span class="n">${esc(b.name)}</span>${b.pizza?'<span class="pz">Pizza drop</span>':''}</div>
-        <div class="t">${esc(b.type)} · ${b.coupons} coupons${b.addr&&b.addr!==s.addr?' · '+esc(b.addr):''}</div>
+        <div class="t">${esc(b.type)}${b.coupons?' · '+b.coupons+' coupons':''}${b.addr&&b.addr!==s.addr?' · '+esc(b.addr):''}</div>
+        ${b.when?`<div class="t"><b>Reach out:</b> ${esc(b.when)}</div><div class="t"><b>Call:</b> ${esc(b.phone||'No phone found, visit in person')}${b.ask?' · <b>Ask for:</b> '+esc(b.ask):''}</div><div class="why">${esc(b.first)}</div>`:''}
         ${b.pizza?`<div class="why">${esc(b.pizza)}</div>`:''}
         <div class="acts"><button type="button" class="bd" data-act="done" aria-pressed="false">Done</button><button type="button" class="bs" data-act="skip" aria-pressed="false">Avoid</button><span class="mark"></span></div>
       </div>`).join('')}</div></article>`).join('')}
