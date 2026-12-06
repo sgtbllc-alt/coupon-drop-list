@@ -43,6 +43,14 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 .assign{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .assign label{font-weight:600}
 input[type=text],input[type=password]{font:16px "Libre Franklin",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 180px}
+.org{margin:6px 0 4px;display:grid;gap:4px}
+.org .ol{display:grid;grid-template-columns:84px 1fr;gap:8px;font-size:15px}
+.org .ol b{font-size:13px;opacity:.75;padding-top:2px}
+.org .why{margin:2px 0 0}
+a.tel{font-weight:700;white-space:nowrap;display:inline-block;padding:2px 0}
+.pitch{margin-top:4px;font-size:15px}
+.pitch summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.pitch p{margin:4px 0 8px}
 .legs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .legs .btn{border-color:var(--them);color:var(--them);font-size:15px}
 .stop{display:grid;grid-template-columns:48px minmax(0,1fr);background:var(--card);border-radius:12px;margin-bottom:12px;overflow:hidden}
@@ -119,7 +127,7 @@ input[type=text],input[type=password]{font:16px "Libre Franklin",sans-serif;min-
       <li><b>Coupon code:</b> MMKWRKPL is on the workplace coupon, so the store can count the orders that come in.</li>
       <li><b>Avoid</b> a place that has a "no soliciting" sign, has closed, or asked you not to come back, so nobody else on the team goes there.</li>
       <li>Hand coupons to a person, not under doors or on cars.</li>
-      <li><b>Organizations list:</b> call before you visit, since most offices are open Monday to Friday. Ask for the person shown, bring the printed menu, and tap <b>Done</b> once you've talked to whoever orders food.</li>
+      <li><b>Org leads list:</b> call before you visit, since most offices are open Monday to Friday. Ask for the person shown, bring the printed menu, and tap <b>Done</b> once you've talked to whoever orders food.</li>
     </ul>
     <p class="note">Businesses come from OpenStreetMap and can be out of date. Directions open in Google Maps in legs of up to 10 stops, starting and ending at 4116 Monterey Rd. Supermarkets, Costco and Target are left out because they sell their own pizza.</p>
   </section>
@@ -239,13 +247,28 @@ function render(){
       ${s.biz.map(b=>`<div class="biz" data-k="${esc(b.key)}" data-p="${b.pizza?1:0}">
         <div><span class="n">${esc(b.name)}</span>${b.pizza?'<span class="pz">Pizza drop</span>':''}</div>
         <div class="t">${esc(b.type)}${b.coupons?' · '+b.coupons+' coupons':''}${b.addr&&b.addr!==s.addr?' · '+esc(b.addr):''}</div>
-        ${b.when?`<div class="t"><b>Reach out:</b> ${esc(b.when)}</div><div class="t"><b>Call:</b> ${esc(b.phone||'No phone found, visit in person')}${b.ask?' · <b>Ask for:</b> '+esc(b.ask):''}</div><div class="why">${esc(b.first)}</div>`:''}
+        ${b.when?orgInfo(b):''}
         ${b.pizza?`<div class="why">${esc(b.pizza)}</div>`:''}
         <div class="acts"><button type="button" class="bd" data-act="done" aria-pressed="false">Done</button><button type="button" class="bs" data-act="skip" aria-pressed="false">Avoid</button><span class="mark"></span></div>
       </div>`).join('')}</div></article>`).join('')}
   </section>`;
   updateCards(D);
 }
+const tel=t=>esc(t).replace(/\(?(\d{3})\)?[ .-]?(\d{3})-(\d{4})/g,(m,x,y,z)=>`<a class="tel" href="tel:+1${x}${y}${z}">${m}</a>`);
+function orgInfo(b){return `<div class="org">
+  <div class="ol"><b>Reach out</b><span>${esc(b.when)}</span></div>
+  <div class="ol"><b>Phone</b><span>${b.phone?tel(b.phone):'No phone found. Visit in person.'}</span></div>
+  <div class="ol"><b>Contact</b><span>${esc(b.ask||'Not found')}</span></div>
+  ${b.email?`<div class="ol"><b>Email</b><span>${esc(b.email)}</span></div>`:''}
+  <div class="why"><b>Why they'd order:</b> ${esc(b.angle)}</div>
+  <div class="why"><b>First move:</b> ${esc(b.first)}</div>
+  <details class="pitch"><summary>Pitch notes</summary>
+    ${b.timing?`<p><b>Timing:</b> ${esc(b.timing)}</p>`:''}
+    <p><b>What to say:</b> "${esc(b.say)}"</p>
+    <p><b>What to offer:</b> ${esc(b.offer)}</p>
+    ${b.watch?`<p><b>Watch out:</b> ${esc(b.watch)}</p>`:''}
+    ${b.web?`<p><a href="${esc(b.web)}" target="_blank" rel="noopener">Their website</a></p>`:''}
+  </details></div>`}
 function when(t){const d=new Date(t);return d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 function updateCards(D){
   for(const row of document.querySelectorAll('#area .biz')){

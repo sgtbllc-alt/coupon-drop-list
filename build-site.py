@@ -26,6 +26,7 @@ def org_drives():
     L = load("organization-leads.json"); P = load("organization-playbook.json")
     drives = []
     for i, c in enumerate(L["categories"], 1):
+        cat = P["categories"][c["name"]]
         orgs = sorted(c["orgs"], key=lambda o: (o.get("mi") is None, o.get("mi") or 0))
         stops, pts = [], []
         for n, o in enumerate(orgs, 1):
@@ -39,7 +40,10 @@ def org_drives():
                           "map": "https://www.google.com/maps/search/?api=1&query=" + quote(q),
                           "biz": [{"name": o["name"], "type": o["type"] + mi, "addr": "", "pizza": "", "coupons": 0,
                                    "phone": o["phone"] + (" (directory, confirm)" if o["phone"] and o["phone_src"] == "directory" else ""),
-                                   "ask": o["contact"], "when": pb["when"] + (f" · Top 10 #{rank}" if rank else ""), "first": pb["first"]}]})
+                                   "ask": o["contact"], "when": pb["when"] + (f" · Top 10 #{rank}" if rank else ""), "first": pb["first"],
+                                   "angle": pb["angle"], "timing": pb.get("timing", ""), "say": cat["opener"], "offer": cat["offer"],
+                                   "watch": " ".join(x for x in (cat["watch"], pb.get("watch", "")) if x),
+                                   "email": o.get("email") or "", "web": o.get("website") or ""}]})
         legs = []
         for k in range(0, len(pts), 10):
             chunk = pts[k:k+10]
@@ -55,7 +59,7 @@ data = {
     "aborn": {"short": "Aborn Square route", "unit": "Drive", "drives": load("aborn-businesses.json")},
     "blossom": {"short": "Blossom Hill route", "unit": "Drive", "drives": load("blossom-businesses.json")},
     "offices": {"short": "Team-lunch offices", "unit": "Area", "drives": load("office-targets.json")},
-    "orgs": {"short": "Organizations", "unit": "Area", "kind": "orgs", "drives": org_drives()},
+    "orgs": {"short": "Org leads", "unit": "Area", "kind": "orgs", "drives": org_drives()},
 }
 html = (open(os.path.join(HERE, "site.template.html")).read()
         .replace("/*DATA*/", json.dumps(data, ensure_ascii=False, separators=(",", ":")))
